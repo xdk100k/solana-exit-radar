@@ -27,10 +27,10 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from radar import analyze, coingecko
+from radar import coingecko, http_api
 
 ROOT = Path(__file__).resolve().parent
-STATIC = ROOT / "static"
+STATIC = ROOT / "public"
 
 
 def load_dotenv() -> None:
@@ -70,22 +70,9 @@ class Handler(SimpleHTTPRequestHandler):
         path = parsed.path
         params = {k: v[0] for k, v in parse_qs(parsed.query).items()}
 
-        if path == "/api/health":
-            self._send_json(
-                {
-                    "status": "ok",
-                    "live_mode_available": coingecko.has_api_key(),
-                    "api_tier": os.environ.get("COINGECKO_API_TIER", "pro"),
-                }
-            )
-            return
-
-        if path == "/api/analyze":
-            self._handle_analyze(params)
-            return
-
-        if path == "/api/demo":
-            self._handle_demo(params)
+        if path.startswith("/api/"):
+            status, payload = http_api.handle_api(path, params)
+            self._send_json(payload, status=status)
             return
 
         # Static files (index.html at /)
@@ -100,30 +87,6 @@ class Handler(SimpleHTTPRequestHandler):
             return
         self.path = "/" + str(file_path.relative_to(STATIC))
         super().do_GET()
-
-    def _handle_analyze(self, params: dict) -> None:
-        try:
-            result = analyze.analyze_live(
-                params.get("address", ""), params.get("size_usd", "")
-            )
-        except ValueError as exc:
-            self._send_error_json(str(exc), 400)
-            return
-        except coingecko.CoinGeckoError as exc:
-            self._send_error_json(exc.message, exc.status)
-            return
-        self._send_json(result)
-
-    def _handle_demo(self, params: dict) -> None:
-        try:
-            result = analyze.analyze_demo(
-                params.get("scenario", "liquid"), params.get("size_usd", "1000")
-            )
-        except ValueError as exc:
-            self._send_error_json(str(exc), 400)
-            return
-        self._send_json(result)
-
 
 def main() -> None:
     load_dotenv()

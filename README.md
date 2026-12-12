@@ -61,16 +61,36 @@ committed):
 | `PORT` | Port to listen on (default `8000`). |
 | `HOST` | Interface to bind (default `0.0.0.0`). |
 
-Run the tests (33 unit tests, no network needed):
+Run the tests (50 unit tests, no network needed):
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-Deploying the live demo: any host that runs a Python process works
-(Render/Railway/Fly/your own VPS). A `Procfile` is included
-(`web: python3 server.py`); set `COINGECKO_API_KEY` in the host's
-environment settings — never in the repo.
+### Deploying the live demo (Vercel)
+
+The demo is deployed on **Vercel** (free tier, no credit card required —
+Render was tried first but asked for a card for verification, so Vercel was
+chosen instead). The repo is Vercel-ready:
+
+- `api/index.py` — Python serverless function handling every `/api/*`
+  route, sharing its routing with `server.py` via `radar/http_api.py`, so
+  behaviour (demo labelling, errors, verdicts) is identical.
+- `public/` — the static UI, served by Vercel at `/`. (Locally,
+  `server.py` serves the same folder.)
+- `vercel.json` — rewrites `/api/*` to the function and gives it a 30s
+  time limit for the three CoinGecko calls.
+
+To deploy your own copy: import this repo at
+[vercel.com/new](https://vercel.com/new), keep the default settings (no
+build command, no framework preset), add the environment variables
+`COINGECKO_API_KEY` (your key) and `COINGECKO_API_TIER=pro` in the project
+settings, and deploy. The key lives only in Vercel's environment settings —
+never in the repo, never in the browser.
+
+Any host that runs a Python process also works (Railway/Fly/your own VPS):
+a `Procfile` is included (`web: python3 server.py`); set
+`COINGECKO_API_KEY` in the host's environment settings.
 
 ## How Coingecko API is used
 
@@ -147,15 +167,20 @@ door looks open at the size you entered.
 
 ```
 server.py            Zero-dependency HTTP server + API proxy (key stays server-side)
+api/index.py         Vercel Python serverless entry point (same /api/* routes)
+vercel.json          Vercel rewrites (/api/* → function) + function time limit
 radar/
   coingecko.py       CoinGecko onchain client (pro/demo tiers, clear errors)
   analyze.py         Validation, payload normalization, orchestration
+  http_api.py        Shared JSON API routing for server.py and api/index.py
   impact.py          Constant-product price-impact math + assumptions
   decision.py        Transparent Buy/Watch/Avoid rules with reasons
   demo.py            Clearly labelled SAMPLE scenarios (no key needed)
-static/              Single-page UI (HTML/CSS/JS, canvas chart, no libraries)
-tests/               33 unit tests: impact math, decision rules, demo/validation
-docs/screenshots/    Submission screenshots go here
+public/              Single-page UI (HTML/CSS/JS, canvas chart, no libraries);
+                     served by Vercel at / and by server.py locally
+tests/               50 unit tests: impact math, decision rules, demo/validation,
+                     live-payload normalization, Vercel adapter
+docs/screenshots/    Submission screenshots
 ```
 
 ## License
