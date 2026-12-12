@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana Exit Radar — can you actually sell?</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>🛰️ Solana Exit Radar</h1>
+  <p class="tagline">Before you buy a Solana token, check whether you can <em>sell</em> it.
+  Paper-only: no wallet, no signing, no funds.</p>
+  <div id="mode-banner" class="banner hidden"></div>
+</header>
+
+<main>
+  <section class="card">
+    <form id="analyze-form">
+      <label>
+        Solana token mint address
+        <input id="address" type="text" spellcheck="false" autocomplete="off"
+               placeholder="e.g. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263 (BONK)">
+      </label>
+      <label>
+        Position size to exit (USD)
+        <input id="size" type="number" min="1" step="any" value="1000">
+      </label>
+      <button type="submit" id="analyze-btn">Check exit</button>
+    </form>
+    <div class="demo-row">
+      <span>No API key / just exploring? Try a labelled sample:</span>
+      <button data-demo="liquid">Sample: liquid</button>
+      <button data-demo="thin">Sample: thin</button>
+      <button data-demo="risky">Sample: risky</button>
+    </div>
+    <p id="error" class="error hidden"></p>
+  </section>
+
+  <section id="results" class="hidden">
+    <div id="sample-banner" class="banner sample hidden">
+      ⚠️ SAMPLE DATA — invented demo numbers, not live market data.
+      Set a CoinGecko API key on the server for live analysis.
+    </div>
+
+    <div class="grid">
+      <div class="card" id="verdict-card">
+        <div class="verdict-label">Verdict at this size</div>
+        <div id="verdict">—</div>
+        <ul id="reasons"></ul>
+        <p id="disclaimer" class="small"></p>
+      </div>
+
+      <div class="card">
+        <h2 id="token-title">Token</h2>
+        <dl id="token-facts" class="facts"></dl>
+        <h3>Security &amp; holders</h3>
+        <dl id="info-facts" class="facts"></dl>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Exit estimate</h2>
+      <dl id="exit-facts" class="facts"></dl>
+      <details>
+        <summary>How this estimate is calculated (assumptions)</summary>
+        <ul id="assumptions"></ul>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>Top pools</h2>
+      <div class="table-wrap">
+        <table id="pools-table">
+          <thead>
+            <tr><th>Pool</th><th>DEX</th><th>Liquidity (reserve)</th>
+                <th>24h volume</th><th>Impact if you sold only here</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Price — last 30 daily candles (most liquid pool)</h2>
+      <canvas id="chart" width="900" height="300"></canvas>
+      <p id="chart-empty" class="small hidden">No OHLCV data returned for this token.</p>
+    </div>
+
+    <p class="small" id="endpoints"></p>
+  </section>
+</main>
+
+<footer>
+  <p>Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a>
+     (onchain / GeckoTerminal endpoints, network: Solana).
+     Built for the CoinGecko × Superteam “Long Tail” hackathon.
+     Estimates only — not financial advice.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
