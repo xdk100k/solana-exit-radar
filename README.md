@@ -18,6 +18,8 @@ asks for a private key.
 Built for the **CoinGecko × Superteam “Long Tail” hackathon**,
 Trading & Financial Markets track.
 
+**Live demo:** https://solana-exit-radar.vercel.app
+
 ## Screenshots
 
 Live captures (12 Dec 2026, CoinGecko Analyst data — numbers move with the
